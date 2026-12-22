@@ -1,0 +1,92 @@
+name: ACID FLASH Windows x64
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-build.yml'
+      - 'downloads/ACID-Flash-v0.38.0-source.zip'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: downloads/ACID-Flash-v0.38.0-source.zip
+
+      - name: Extract complete source snapshot
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'build-source' | Out-Null
+          Expand-Archive -LiteralPath 'downloads/ACID-Flash-v0.38.0-source.zip' -DestinationPath 'build-source' -Force
+          $project = Join-Path (Get-Location) 'build-source/ACID-Flash'
+          if (-not (Test-Path (Join-Path $project 'main.py'))) { throw 'ACID FLASH source archive did not contain main.py' }
+          "ACID_PROJECT=$project" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r "$env:ACID_PROJECT/requirements.txt" pyinstaller
+
+      - name: Compile Python sources
+        shell: pwsh
+        run: python -m compileall -q "$env:ACID_PROJECT"
+
+      - name: Run complete test suite
+        shell: pwsh
+        run: python -m unittest discover -s "$env:ACID_PROJECT/tests" -v
+
+      - name: Build portable Windows application
+        shell: pwsh
+        run: |
+          Set-Location $env:ACID_PROJECT
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 main.py
+          if (-not (Test-Path 'dist/ACID-Flash/ACID-Flash.exe')) { throw 'PyInstaller did not create ACID-Flash.exe' }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Set-Location $env:ACID_PROJECT
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:ProgramFiles 'Inno Setup 6/ISCC.exe' }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
+          & $iscc 'installer/ACIDFlash.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create SHA-256 manifest
+        shell: pwsh
+        run: |
+          Set-Location $env:ACID_PROJECT
+          $files = Get-ChildItem 'dist' -File -Recurse
+          $root = (Resolve-Path 'dist').Path
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.FullName.Substring($root.Length + 1))"
+          }
+          $lines | Set-Content 'dist/SHA256SUMS.txt' -Encoding ascii
+
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACID-FLASH-Windows-x64-0.38.0
+          path: build-source/ACID-Flash/dist/**
+          if-no-files-found: error
+          retention-days: 30
