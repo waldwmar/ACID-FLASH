@@ -1,0 +1,12 @@
+# Core encrypted backup functionality (ACID VAULT).
+cryptography>=44.0.0
+
+# Optional but installed by the Windows build for WinZip AES archives.
+pyzipper>=0.4.0
+
+# 7z AES archive inspection and safe extraction.
+py7zr>=1.0.0
+# Optional iOS encrypted-backup integration: pyiosbackup (GPL-3.0; install separately).
+
+# Google Android Management API authentication for authorized enterprise devices.
+google-auth[requests]>=2.0.0
