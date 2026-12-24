@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   test-and-build:
+    if: hashFiles('ACID-Flash/src/ui/app.py') != ''
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -65,7 +66,7 @@ jobs:
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ACID-FLASH-Windows-x64-0.40.0
+          name: ACID-FLASH-Windows-x64-0.41.0
           path: ACID-Flash/dist/**
           if-no-files-found: error
           retention-days: 30
