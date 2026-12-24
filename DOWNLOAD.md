@@ -1,24 +1,26 @@
 # ACID FLASH downloads
 
-## Complete source
+## Complete source 0.41.0
 
-[Open GitHub Releases](https://github.com/waldwmar/ACID-FLASH/releases)
+[GitHub Releases](https://github.com/waldwmar/ACID-FLASH/releases)
 
-The 0.40.0 source archive is validated locally (155 files; SHA-256 `aa2351db1de13b3e03c30b391e19a0f44039e79b0e73b2e1ca44b30ef79fdaf7`) but has not yet been uploaded as a GitHub Release asset.
+Archive integrity verified locally: 159 files; 1,653,661 uncompressed bytes.
 
-To publish it, put `ACID-Flash-v0.40.0-source.zip` beside `PUBLISH-ACID-FLASH.ps1` and run the script on Windows after installing Git for Windows and GitHub CLI:
+SHA-256: `50779b7dc1d1a0936284b61206acba55121b813c37548027a886a770960c3ee3`
+
+The full source archive has not yet been uploaded to GitHub. The current repository snapshot is not the complete 0.41.0 project.
+
+To publish it, put `ACID-Flash-v0.41.0-source.zip` beside `PUBLISH-ACID-FLASH.ps1` on Windows, install Git for Windows and GitHub CLI, then run:
 
 ```powershell
 gh auth login
 powershell -ExecutionPolicy Bypass -File .\PUBLISH-ACID-FLASH.ps1
 ```
 
-The script copies the full source tree and archive into the repository, pushes to `main`, and creates the versioned source release.
+The script pushes the full source tree and archive to `main` and creates the `v0.41.0` source release.
 
 ## Windows installer
 
-The installer is not available until the [Windows build workflow](https://github.com/waldwmar/ACID-FLASH/actions/workflows/windows-build.yml) succeeds. Do not treat a source ZIP as a Windows installer.
+Not yet published. Check the [Windows build workflow](https://github.com/waldwmar/ACID-FLASH/actions/workflows/windows-build.yml) after source synchronization.
 
-## Current repository snapshot
-
-[Download the current committed GitHub snapshot](https://github.com/waldwmar/ACID-FLASH/archive/refs/heads/main.zip). This is not yet the complete ACID FLASH 0.40.0 application.
+[Download current committed GitHub snapshot](https://github.com/waldwmar/ACID-FLASH/archive/refs/heads/main.zip) (not the complete 0.41.0 application).
