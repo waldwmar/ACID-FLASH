@@ -1,11 +1,11 @@
 param(
-    [string]$ArchivePath = (Join-Path $PSScriptRoot "ACID-Flash-v0.39.0-source.zip"),
+    [string]$ArchivePath = (Join-Path $PSScriptRoot "ACID-Flash-v0.40.0-source.zip"),
     [switch]$SkipSourceRelease
 )
 
 $ErrorActionPreference = "Stop"
 $Repository = "waldwmar/ACID-FLASH"
-$Version = "0.39.0"
+$Version = "0.40.0"
 
 function Require-Command([string]$Name) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
