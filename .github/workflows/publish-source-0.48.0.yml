@@ -1,0 +1,79 @@
+name: Publish ACID FLASH source ZIP
+
+on:
+  push:
+    branches: ["upload/0.48.0"]
+    paths:
+      - 'chunks/0.48.0/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout delivery branch
+        uses: actions/checkout@v4
+        with:
+          path: delivery
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: target
+          persist-credentials: true
+      - name: Reassemble and verify source archive
+        env:
+          EXPECTED_SHA256: 1f32a40b6bb1413ddc2b7efd17094dd8120cd373fb7b2e7943016352fa11c42c
+        run: |
+          python - <<'PY'
+          import base64, hashlib, os, shutil, zipfile
+          from pathlib import Path
+          delivery = Path('delivery/chunks/0.48.0')
+          chunks = sorted(delivery.glob('part-*.b64'))
+          if not chunks:
+              raise SystemExit('No source archive chunks were found.')
+          encoded = ''.join(p.read_text(encoding='ascii').strip() for p in chunks)
+          data = base64.b64decode(encoded, validate=True)
+          digest = hashlib.sha256(data).hexdigest()
+          expected = os.environ['EXPECTED_SHA256']
+          if digest != expected:
+              raise SystemExit(f'SHA-256 mismatch: got {digest}, expected {expected}')
+          archive = Path('target/downloads/ACID-Flash-v0.48.0-source.zip')
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          archive.write_bytes(data)
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              names = z.namelist()
+              if bad:
+                  raise SystemExit(f'ZIP CRC error: {bad}')
+              files = [n for n in names if n.endswith('/') is False]
+              if len(files) != 200:
+                  raise SystemExit(f'Unexpected source file count: {len(files)}')
+              if 'ACID-Flash/main.py' not in names or 'ACID-Flash/src/ui/app.py' not in names:
+                  raise SystemExit('Expected ACID-Flash source root was not found.')
+              extract = Path('assembled')
+              z.extractall(extract)
+          source = Path('assembled/ACID-Flash')
+          target = Path('target/ACID-Flash')
+          if not (source / 'main.py').is_file():
+              raise SystemExit('Extracted application entry point is missing.')
+          if target.exists():
+              shutil.rmtree(target)
+          shutil.copytree(source, target)
+          (archive.parent / 'ACID-Flash-v0.48.0-source.zip.sha256').write_text(f'{digest}  {archive.name}\\n', encoding='ascii')
+          print(f'Verified {len(files)} files; {len(data)} bytes; SHA-256 {digest}')
+          PY
+      - name: Commit full source tree and archive to main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git -C target config user.name 'github-actions[bot]'
+          git -C target config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C target add ACID-Flash downloads/ACID-Flash-v0.48.0-source.zip downloads/ACID-Flash-v0.48.0-source.zip.sha256
+          git -C target commit -m 'Publish complete ACID FLASH v0.48.0 source'
+          git -C target push origin main
+          gh release create v0.48.0 downloads/ACID-Flash-v0.48.0-source.zip downloads/ACID-Flash-v0.48.0-source.zip.sha256 --repo waldwmar/ACID-FLASH --title 'ACID FLASH v0.48.0' --notes 'Complete ACID FLASH 0.48.0 source. SHA-256 verified by the publish workflow. The Windows installer is released separately after a successful Windows build.'
