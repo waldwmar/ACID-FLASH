@@ -77,3 +77,4 @@ jobs:
           git -C target commit -m 'Publish complete ACID FLASH v0.48.0 source'
           git -C target push origin main
           gh release create v0.48.0 downloads/ACID-Flash-v0.48.0-source.zip downloads/ACID-Flash-v0.48.0-source.zip.sha256 --repo waldwmar/ACID-FLASH --title 'ACID FLASH v0.48.0' --notes 'Complete ACID FLASH 0.48.0 source. SHA-256 verified by the publish workflow. The Windows installer is released separately after a successful Windows build.'
+          gh workflow run windows-build.yml --repo waldwmar/ACID-FLASH --ref main
