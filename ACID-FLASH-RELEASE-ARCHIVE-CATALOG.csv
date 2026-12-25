@@ -23,7 +23,7 @@ version,artifact_type,filename,bytes,zip_entries,file_entries,sha256,zip_integri
 0.40.0,source,ACID-Flash-v0.40.0-source.zip,452862,164,155,aa2351db1de13b3e03c30b391e19a0f44039e79b0e73b2e1ca44b30ef79fdaf7,OK,,not-published-as-github-release
 0.41.0,source,ACID-Flash-v0.41.0-source.zip,463208,159,159,50779b7dc1d1a0936284b61206acba55121b813c37548027a886a770960c3ee3,OK,,not-published-as-github-release
 0.45.0,source,ACID-Flash-v0.45.0-source-1.zip,533114,181,181,7774a289a8af1d4de3062c5ab4bfa3b4a38e35869f7cdc276f5ea5ae0f0eb0c7,OK,,not-published-as-github-release
-0.45.0,source,ACID-Flash-v0.45.0-source.zip,533114,181,181,7774a289a8af1d4de3062c5ab4b4fa3b4a38e35869f7cdc276f5ea5ae0f0eb0c7,OK,ACID-Flash-v0.45.0-source-1.zip,not-published-as-github-release
+0.45.0,source,ACID-Flash-v0.45.0-source.zip,533114,181,181,7774a289a8af1d4de3062c5ab4bfa3b4a38e35869f7cdc276f5ea5ae0f0eb0c7,OK,ACID-Flash-v0.45.0-source-1.zip,not-published-as-github-release
 0.46.0,source,ACID-Flash-v0.46.0-source-1.zip,575583,196,196,6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68,OK,ACID-FLASH-LAST-VERIFIED-SOURCE-0.46.0.zip,not-published-as-github-release
 0.46.0,source,ACID-Flash-v0.46.0-source.zip,575583,196,196,6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68,OK,ACID-FLASH-LAST-VERIFIED-SOURCE-0.46.0.zip,not-published-as-github-release
 0.47.1,source,ACID-Flash-v0.47.1-reconstructed-source.zip,597814,204,204,7be13d1f0f59177b5408c8039aa08d814cc552dd06a585801e98d0f28141622b,OK,,not-published-as-github-release
