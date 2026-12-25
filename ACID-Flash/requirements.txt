@@ -10,3 +10,6 @@ py7zr>=1.0.0
 
 # Google Android Management API authentication for authorized enterprise devices.
 google-auth[requests]>=2.0.0
+
+# Secure OS credential store for authorized service-token persistence.
+keyring>=25.7.0
