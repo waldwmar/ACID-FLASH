@@ -42,3 +42,5 @@ Statická kontrola není antivirus a nedokazuje bezpečnost modulu. Instalační
 - Modulové skripty se na Windows nespouštějí.
 - Úspěšný návrat CLI nezaručuje kompatibilitu s každou ROM nebo jádrem.
 - Nepoužívej ZIP určený pro jiného správce, pokud jeho autor výslovně neuvádí kompatibilitu.
+
+**Stav implementace:** původní 0.47.0 archiv nebyl obnoven. Funkce specifikované v tomto dokumentu byly znovu implementovány v ACID FLASH 0.47.1 na základě ověřeného zdrojového kódu 0.46.0 a dochované specifikace. Nová implementace má vlastní testy; její příkazy a chování je nutné dále ověřovat na konkrétních verzích Magisk, KernelSU a APatch a na fyzických zařízeních.

@@ -1,0 +1,5 @@
+path,description
+src/core/destructive_actions.py,"Fastboot wipe and partition erase plus Android account settings and reboot operations"
+src/ui/app.py,"Advanced Service Erase UI integration"
+tests/test_destructive_actions.py,"Automated tests for destructive and service actions"
+docs/SERVICE_OPERATIONS_0.55.0.md,"Service operation documentation"

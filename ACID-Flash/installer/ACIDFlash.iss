@@ -1,5 +1,5 @@
 #define MyAppName "ACID FLASH"
-#define MyAppVersion "0.36.0"
+#define MyAppVersion "0.55.0"
 #define MyAppPublisher "ACID"
 #define MyAppExeName "ACID-Flash.exe"
 

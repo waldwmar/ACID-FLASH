@@ -5,6 +5,10 @@ The USB workspace combines two independent capabilities:
 1. Present Plug-and-Play device discovery and interface classification (heuristic).
 2. Windows driver-store administration through the built-in `pnputil.exe` tool.
 
+## Application responsiveness
+
+Windows PnP discovery runs on the application IO worker rather than the Tkinter UI thread. The USB page displays a loading state while the query runs, then updates the device table when the result is returned. If another service task is already using the single IO worker, the scan is not started and the page does not display a false loading state. A failed PowerShell query is shown as a diagnostic error; it does not trigger driver changes.
+
 ## Driver-store operations
 
 - `pnputil /enum-drivers` lists third-party driver packages.
