@@ -1,26 +1,29 @@
 # ACID FLASH downloads
 
-## Complete source 0.47.0
+## Current release status
 
-[Open GitHub Releases](https://github.com/waldwmar/ACID-FLASH/releases)
+There is currently **no verified public Windows installer or source release** in GitHub Releases.
 
-Source archive integrity verified locally: 199 files; 2,048,000 uncompressed bytes.
+The current [main-branch ZIP](https://github.com/waldwmar/ACID-FLASH/archive/refs/heads/main.zip) is only a snapshot of the committed repository. It is not a complete, buildable application because the current tree is missing `ACID-Flash/src/ui/app.py` and several core modules.
 
-SHA-256: `08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397`
+## Latest complete source archive currently recovered
 
-The complete source archive has not yet been attached to a GitHub Release. The current repository snapshot is not the complete 0.47.0 application.
+The latest complete source ZIP presently accessible in project storage is:
 
-To publish it, put `ACID-Flash-v0.47.0-source.zip` beside `PUBLISH-ACID-FLASH.ps1` on Windows, install Git for Windows and GitHub CLI, then run:
+- `ACID-Flash-v0.26.0-source.zip`
+- Size: 265,538 bytes
+- SHA-256: `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f`
+- Contents: 106 files, including 35 core modules, a Tkinter UI and 35 test files
+- Verification: Python compilation succeeded; all 332 unit tests passed
 
-```powershell
-gh auth login
-powershell -ExecutionPolicy Bypass -File .\PUBLISH-ACID-FLASH.ps1
-```
+This archive is a verified historical baseline, not the latest planned version. It has not yet been published as a GitHub download.
 
-The script pushes the full source tree and archive to `main` and creates the `v0.47.0` source release.
+## 0.47.0 and 0.48.0
+
+Earlier workspace notes report a 0.47.0 archive and checksum, but the archive itself is not present in the current repository or accessible project file inventory. Its previous checksum cannot be independently checked from the available files.
+
+The 0.48.0 publishing workflow expects Base64 chunks under `upload/0.48.0/chunks/0.48.0/`. That directory is currently absent, and no 0.48.0 release exists.
 
 ## Windows installer
 
-Not yet published. Check the [Windows build workflow](https://github.com/waldwmar/ACID-FLASH/actions/workflows/windows-build.yml) after source synchronization.
-
-[Download current committed GitHub snapshot](https://github.com/waldwmar/ACID-FLASH/archive/refs/heads/main.zip) (not the complete 0.47.0 application).
+Not published. The [Windows build workflow](https://github.com/waldwmar/ACID-FLASH/actions/workflows/windows-build.yml) will build only after a complete source tree is restored and its preflight, compile, tests, PyInstaller and Inno Setup steps pass.
