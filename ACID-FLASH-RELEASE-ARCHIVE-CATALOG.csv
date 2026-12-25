@@ -37,3 +37,5 @@ version,artifact_type,filename,bytes,zip_entries,file_entries,sha256,zip_integri
 0.53.0,source,ACID-Flash-v0.53.0-local-development-source.zip,745413,273,273,8103df77b9d2d1c77aef413e027b9277ffa8c76893373247be3d89a1f5b119d8,OK,,not-published-as-github-release
 0.54.0,source,ACID-Flash-v0.54.0-local-development-source.zip,750035,276,276,2d12bb3645c9f776bc283d4bbd538d1adc2836cc77c9b030388848860a123cbe,OK,,not-published-as-github-release
 0.55.0,source,ACID-Flash-v0.55.0-local-development-source.zip,788454,295,282,e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066,OK,,not-published-as-github-release
+0.55.0,complete-source,ACID-Flash-v0.55.0-main-complete-source.zip,767242,290,290,69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841,OK,,prepared-locally-not-yet-release-asset
+0.55.0,complete-bundle,ACID-FLASH-v0.55.0-MAIN-COMPLETE-BUNDLE.zip,764663,5,5,24099c5fc3a6f78e35cd4a12d954d13ab5c71e743a2e8dfdcc98676bada88706,OK,,prepared-locally-not-yet-release-asset
