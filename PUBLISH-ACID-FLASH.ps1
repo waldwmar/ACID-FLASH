@@ -1,5 +1,8 @@
 param(
     [string]$ArchivePath = (Join-Path $PSScriptRoot "ACID-Flash-v0.47.0-source.zip"),
+    [string]$ExpectedSha256 = "08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397",
+    [int]$ExpectedFileCount = 199,
+    [long]$ExpectedUncompressedBytes = 2048000,
     [switch]$SkipSourceRelease
 )
 
@@ -20,17 +23,44 @@ if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
     throw "Source archive not found: $ArchivePath. Put ACID-Flash-v$Version-source.zip beside this script or pass -ArchivePath."
 }
 
-gh auth status
-if ($LASTEXITCODE -ne 0) { throw "GitHub CLI is not authenticated. Run: gh auth login" }
-gh auth setup-git
-if ($LASTEXITCODE -ne 0) { throw "Could not configure GitHub CLI as Git credential helper." }
-
 $ArchivePath = (Resolve-Path -LiteralPath $ArchivePath).Path
+$Hash = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($Hash -ne $ExpectedSha256.ToLowerInvariant()) {
+    throw "Source archive SHA-256 mismatch. Got $Hash; expected $ExpectedSha256. Nothing was extracted or published."
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $TempRoot = Join-Path $env:TEMP ("ACID-FLASH-PUBLISH-" + [guid]::NewGuid().ToString("N"))
 $ExtractRoot = Join-Path $TempRoot "extracted"
 $CloneRoot = Join-Path $TempRoot "repo"
 
 try {
+    $Zip = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
+    try {
+        $Files = @($Zip.Entries | Where-Object { -not [string]::IsNullOrWhiteSpace($_.Name) })
+        if ($Files.Count -ne $ExpectedFileCount) {
+            throw "Unexpected source file count: $($Files.Count); expected $ExpectedFileCount."
+        }
+
+        $UncompressedBytes = [long](($Files | Measure-Object -Property Length -Sum).Sum)
+        if ($UncompressedBytes -ne $ExpectedUncompressedBytes) {
+            throw "Unexpected uncompressed size: $UncompressedBytes; expected $ExpectedUncompressedBytes bytes."
+        }
+
+        $Root = [System.IO.Path]::GetFullPath($ExtractRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+        foreach ($Entry in $Zip.Entries) {
+            $Destination = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($ExtractRoot, $Entry.FullName))
+            if (-not $Destination.StartsWith($Root, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "Unsafe ZIP path rejected: $($Entry.FullName)"
+            }
+        }
+    }
+    finally {
+        $Zip.Dispose()
+    }
+
+    Write-Host "Verified archive: $($Files.Count) files; $UncompressedBytes uncompressed bytes; SHA-256 $Hash" -ForegroundColor Cyan
+
     New-Item -ItemType Directory -Force -Path $ExtractRoot | Out-Null
     Expand-Archive -LiteralPath $ArchivePath -DestinationPath $ExtractRoot -Force
 
@@ -45,8 +75,10 @@ try {
         throw "Archive is incomplete: tests folder was not found."
     }
 
-    $Hash = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    Write-Host "Source archive SHA-256: $Hash" -ForegroundColor Cyan
+    gh auth status
+    if ($LASTEXITCODE -ne 0) { throw "GitHub CLI is not authenticated. Run: gh auth login" }
+    gh auth setup-git
+    if ($LASTEXITCODE -ne 0) { throw "Could not configure GitHub CLI as Git credential helper." }
 
     git clone "https://github.com/$Repository.git" $CloneRoot
     if ($LASTEXITCODE -ne 0) { throw "Could not clone $Repository." }
