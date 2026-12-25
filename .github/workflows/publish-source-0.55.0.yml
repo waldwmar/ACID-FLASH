@@ -1,0 +1,112 @@
+name: Publish ACID FLASH v0.55.0 source release
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/publish-source-0.55.0.yml"
+      - "ACID-Flash/**"
+      - "release/0.55.0/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Build source archive and release bundle
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+
+          source = Path("ACID-Flash")
+          if not (source / "main.py").is_file() or not (source / "src/ui/app.py").is_file():
+              raise SystemExit("The committed ACID-Flash source tree is incomplete.")
+          required = [
+              source / "src/core/destructive_actions.py",
+              source / "tests/test_destructive_actions.py",
+              source / "docs/SERVICE_OPERATIONS_0.55.0.md",
+          ]
+          missing = [str(p) for p in required if not p.is_file()]
+          if missing:
+              raise SystemExit("Missing v0.55.0 files: " + ", ".join(missing))
+
+          dist = Path("dist")
+          dist.mkdir(exist_ok=True)
+          archive = dist / "ACID-Flash-v0.55.0-github-source.zip"
+          excluded = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git"}
+          with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
+              for path in sorted(source.rglob("*")):
+                  if not path.is_file() or any(part in excluded for part in path.parts) or path.suffix == ".pyc":
+                      continue
+                  z.write(path, (Path("ACID-Flash") / path.relative_to(source)).as_posix())
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          source_hash = sha256(archive)
+          source_sum = dist / (archive.name + ".sha256")
+          source_sum.write_text(f"{source_hash}  {archive.name}\\n", encoding="ascii")
+
+          metadata = [
+              Path("release/0.55.0/README.md"),
+              Path("ACID-FLASH-v0.55.0-DEVELOPMENT-REPORT-2026-12-25.md"),
+              Path("ACID-FLASH-v0.55.0-SOURCE-MANIFEST.csv"),
+              source_sum,
+          ]
+          for path in metadata:
+              if not path.is_file():
+                  raise SystemExit(f"Required release metadata missing: {path}")
+
+          bundle = dist / "ACID-FLASH-v0.55.0-GITHUB-RELEASE-BUNDLE.zip"
+          with ZipFile(bundle, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
+              z.write(archive, archive.name)
+              for path in metadata:
+                  z.write(path, path.name)
+          bundle_hash = sha256(bundle)
+          bundle_sum = dist / (bundle.name + ".sha256")
+          bundle_sum.write_text(f"{bundle_hash}  {bundle.name}\\n", encoding="ascii")
+
+          print(f"Source archive: {archive} ({archive.stat().st_size} bytes)")
+          print(f"Source SHA-256: {source_hash}")
+          print(f"Release bundle: {bundle} ({bundle.stat().st_size} bytes)")
+          print(f"Bundle SHA-256: {bundle_hash}")
+          PY
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="waldwmar/ACID-FLASH"
+          tag="v0.55.0"
+          assets=(
+            "dist/ACID-Flash-v0.55.0-github-source.zip"
+            "dist/ACID-Flash-v0.55.0-github-source.zip.sha256"
+            "dist/ACID-FLASH-v0.55.0-GITHUB-RELEASE-BUNDLE.zip"
+            "dist/ACID-FLASH-v0.55.0-GITHUB-RELEASE-BUNDLE.zip.sha256"
+          )
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --repo "$repo" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --repo "$repo" \
+              --title "ACID FLASH v0.55.0 - Complete Source" \
+              --notes "Repackaged source snapshot built from the committed ACID-Flash/ tree on main. The archive is a GitHub-generated package and is not claimed to be byte-identical to the separately supplied local ZIP. SHA-256 sidecars are included for both assets. The committed source tree and service modules are preserved."
+          fi
