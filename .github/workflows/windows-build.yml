@@ -10,6 +10,7 @@ on:
       - "ACID-Flash/tests/**"
       - "ACID-Flash/installer/**"
       - "ACID-Flash/build_windows.bat"
+      - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
 permissions:
