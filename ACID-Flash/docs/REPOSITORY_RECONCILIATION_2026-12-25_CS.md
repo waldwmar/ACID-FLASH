@@ -1,105 +1,87 @@
-# ACID FLASH: repository reconciliation audit
+# ACID FLASH: repository reconciliation and latest-source recovery audit
 
 **Audit date:** 2026-12-25  
 **Repository:** [waldwmar/ACID-FLASH](https://github.com/waldwmar/ACID-FLASH)  
-**Branch reviewed:** `main`  
-**Reviewed main commit:** `c57fe778dd5f52bd492a85ba3a5678730ebccbf3`
+**Main branch reviewed:** current `main`
 
 ## Executive result
 
-The project history and the GitHub repository are not synchronized. GitHub's README advertises 0.47.0, while the actual checked-in application tree is incomplete. A later source-publishing workflow targets 0.48.0, but its delivery branch has no source chunks and no release has been published.
+The GitHub repository is not synchronized with the newest source archive recorded in project storage. The newest available archive is **0.46.0**, not 0.26.0. The 0.46.0 ZIP is listed in the project Library with a size of 575,583 bytes. Its adjacent checksum file records SHA-256 `6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68`.
 
-The most recent complete ACID FLASH source archive that could be recovered from the project file storage in this audit is 0.26.0. It is a real application snapshot and passed its local verification here. It must not be relabelled as 0.47.0 or used to erase later work. The later 0.47.0 archive and the 0.27.0–0.36.0 archive files named in the historical inventory were not available to inspect.
+The file service did not authorize raw-byte materialization of the 0.46.0 ZIP into the active workspace. Therefore the sidecar hash has not been independently recomputed and the ZIP has not been extracted or tested. **The project must recover 0.46.0, not roll back to 0.26.0.** The 0.26.0 archive is retained only as historical comparison evidence.
+
+The earlier 0.47.0 claim is unverified because its matching ZIP was not found. The 0.48.0 upload branch contains no source chunks and no published release.
 
 ## 1. Evidence reviewed
 
-- The latest GitHub `main` tree, repository files, recent commit history, delivery branch, workflows and Actions run list.
-- The 0.26.0 source ZIP recovered from project storage.
-- The source checksum stored beside that ZIP.
-- The prior project conversation and the attached research document, *Hloubkový průzkum přiložených nástrojů pro ACID FLASH*.
-- Current official GitHub Actions documentation and current action releases.
+- Current GitHub `main` tree, repository files, recent commit history, delivery branch, workflow and Actions records.
+- Project Library inventory of ACID FLASH source archives and sidecar checksum files.
+- 0.46.0 archive metadata and its adjacent SHA-256 sidecar.
+- 0.26.0 source ZIP, which was previously extracted and tested.
+- Prior ACID FLASH project overview and attached tool research.
 
-## 2. Source archive verification
+## 2. Source archive status
 
-Recovered archive:
+### 0.46.0: newest available source
 
-- File: `ACID-Flash-v0.26.0-source.zip`
-- Size: 265,538 bytes
-- SHA-256: `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f`
-- ZIP check: passed
-- Entries: 106 files
-- Application code: 35 files under `src/core`, plus `src/ui/app.py`
-- Tests: 35 test files
-- Python compilation: passed
-- Unit tests: **332 passed, 0 failed**
+- File: `ACID-Flash-v0.46.0-source.zip`
+- Library path: `/ACID FLASH/ACID-Flash-v0.46.0-source.zip`
+- Size: 575,583 bytes
+- Sidecar SHA-256: `6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68`
+- Raw-byte access: denied by the current file service
+- ZIP integrity and actual hash: pending
+- Source inspection and unit tests: pending
 
-The tests were executed against the extracted archive in the analysis environment. They were not run on Windows hardware and do not prove physical-device compatibility or a successful Windows installer build.
+This is the only correct source-recovery target. Re-upload this exact ZIP into the active conversation or make its raw bytes available, then verify the SHA-256 before extraction.
 
-## 3. Comparison with GitHub `main`
+### 0.47.0: unverified
 
-The checked-in tree contained 46 paths in total and 35 paths under `ACID-Flash/`. The application source is substantially incomplete:
+Earlier project notes report a 0.47.0 source archive with SHA-256 `08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397`, 199 files and 2,048,000 uncompressed bytes. No matching 0.47.0 ZIP was found in the accessible project Library inventory or GitHub tree. Do not assume the previous checksum or file count is valid.
 
-| Area | GitHub main | Recovered 0.26.0 archive |
-|---|---|---|
-| UI | `main.py` imports `src.ui.app`, but that module is missing | Tkinter UI present |
-| Core | `app_logging.py` and `device_control.py` plus package markers | 35 core modules |
-| Tests | Six small test files; several import absent modules | 35 test files, 332 passing tests |
-| ADB/Fastboot | Documents and partial device-control code | ADB file management, wireless ADB, diagnostics, Fastboot diagnostics and confirmed service operations |
-| APK/data | Design documents | APK Manager, split/XAPK/APKS workflows, backup, encrypted vault and restore |
-| Firmware | Documentation and partial scaffold | Firmware/ROM inspection, IMG analysis, sparse conversion and payload extraction |
-| USB/Windows | USB diagnostic documentation | PnP and driver-management implementation |
-| iOS | Diagnostic/service documents | libimobiledevice-based diagnostic and service modules |
+### 0.48.0: incomplete
 
-Specific current-main defects:
+The `upload/0.48.0` branch exists, but its tree has no `chunks/0.48.0/part-*.b64` payload. GitHub Releases has no published release. The version is not available as a complete source release.
 
-1. `ACID-Flash/main.py` imports `src.ui.app`, which is absent from the GitHub tree.
-2. `tests/test_command_reference.py`, `test_device_health.py` and `test_dial_codes.py` import core modules not present in the current source tree.
-3. `ACID-Flash/src/__init__.py` declares version `0.36.0`, while the README advertises `0.47.0`.
-4. `ACID-Flash/installer/ACIDFlash.iss` also declares `0.36.0`.
-5. The Windows workflow's artifact name still says `0.41.0`.
-6. The current Windows workflow uses `actions/checkout@v4`, `setup-python@v5` and `upload-artifact@v4`, whereas the current release-metadata test expects v7 action references.
-7. The Windows workflow uses `hashFiles(...)` in the job-level `if`. GitHub's official context-availability table lists `hashFiles` for step-level contexts, not `jobs.<job_id>.if`. The job-level check must be removed or moved to a step after checkout.
-8. Recent Actions run records show repeated failures; the latest observed run is `51692882851` on 2026-12-25. This audit did not establish a successful Windows build or installer artifact.
+### 0.26.0: historical only
 
-## 4. 0.47.0 and 0.48.0 status
+The 0.26.0 archive was previously verified: 265,538 bytes, 106 ZIP entries, SHA-256 `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f`, successful Python compilation and 332 passing unit tests. It is a historical comparison baseline only, not the current development target.
 
-### 0.47.0
+## 3. Current GitHub source defects
 
-The current README reports a complete 0.47.0 source archive with 199 files, 2,048,000 uncompressed bytes and SHA-256 `08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397`. That archive was not available in the accessible project file inventory or the repository tree during this audit, so the claimed hash could not be independently checked.
+The current `main` branch contains documentation and a partial application scaffold:
 
-The Root Platform Manager documentation and Android root/recovery research are present in GitHub, but the implementation source for that later module is not present in the checked-in application tree. Treat it as design/research until the matching code and tests are recovered.
+1. `ACID-Flash/main.py` imports `src.ui.app`, but `ACID-Flash/src/ui/app.py` is absent.
+2. The current `src/core` folder has only a small subset of the modules imported by committed tests.
+3. `ACID-Flash/src/__init__.py` declares `0.36.0`.
+4. `ACID-Flash/installer/ACIDFlash.iss` declares `0.36.0`.
+5. Earlier README and workflow metadata used inconsistent release numbers.
+6. No verified Windows installer or GitHub source release is published.
 
-### 0.48.0
+The previous reconciliation changed documentation, Windows CI and source-publishing checks. Those changes do not restore the missing 0.46.0 application source.
 
-The branch `upload/0.48.0` exists. Its recursive tree has no `chunks/0.48.0/` directory and no `part-*.b64` files, although `.github/workflows/publish-source-0.48.0.yml` requires them. The repository has no published GitHub Releases. Therefore the 0.48.0 publisher currently has no input archive to process.
+## 4. Preservation requirements
 
-## 5. Reconciled feature map
+The 0.46.0 source must be restored without deleting later project work. In particular preserve:
 
-The prior 0.9.x project plan and the attached tool research proposed APK management, ADB sideload, firmware/ROM analysis, backups, diagnostics, USB drivers, BusyBox/root-provider information, iOS backup inspection and Windows packaging.
+- Root Platform Manager design and implementation if present in 0.46.0 or later work.
+- Magisk, KernelSU and APatch integration.
+- ADB/Fastboot, firmware, OTA, APK, backup and diagnostics modules.
+- TWRP/device-tree and Fastbootd/dynamic-partition work.
+- Windows build and installer configuration.
+- Existing documentation, research, changelog and Git history.
 
-The recovered 0.26.0 code shows that many of those concepts became real implementation by 0.26.0: APK installation and package inspection, file manager, shared-data backup and encrypted vault, device diagnostics, OTA payload extraction, firmware/ROM/IMG tools, Windows USB/driver management, and iOS diagnostic/service modules.
+Do not overwrite the application folder until the archive has been extracted to a staging directory and compared file-by-file against the current GitHub tree.
 
-The newer Root Platform Manager (Magisk/KernelSU/APatch), Termux signature checking, TWRP device-tree validation and Fastbootd/dynamic-partition work appear in later repository documentation/research, not in the recovered 0.26.0 source. Their implementation status remains unverified.
+## 5. Required next steps
 
-## 6. Corrections made in this reconciliation branch
+1. Obtain raw bytes of the exact 0.46.0 ZIP.
+2. Recompute SHA-256 and compare it to the sidecar value above.
+3. Validate ZIP integrity and reject unsafe archive paths.
+4. Inventory files and inspect the source tree, version metadata and changelog.
+5. Run compilation and all tests from the 0.46.0 archive.
+6. Compare the archive with current GitHub and merge the source while preserving later documentation and features.
+7. Align application, installer, README, changelog and release metadata to the actual verified version.
+8. Run Windows x64 CI, PyInstaller and Inno Setup; verify EXE, installer and SHA-256 manifest.
+9. Publish only after all checks pass.
 
-- README and download instructions now separate verified source from version claims that cannot be checked.
-- The archive inventory now distinguishes available ZIPs from filenames remembered in the older inventory.
-- A permanent audit record was added.
-- The Windows build workflow no longer evaluates `hashFiles` at job level, uses current v7 actions, has explicit source preflight, and runs on application/build file changes rather than documentation-only changes.
-- The workflow's artifact name no longer embeds the obsolete 0.41.0 label.
-
-No firmware was flashed, no Android device was modified, no user data was changed, and no old source snapshot was relabelled or substituted for a newer release.
-
-## 7. Required next source-recovery step
-
-Recover the complete 0.47.0 source archive (or the previously referenced complete 0.36.0 package) and validate its SHA-256 before replacing any application files. Keep 0.26.0 as a known-good historical baseline. Reconcile the newer source against that baseline, then:
-
-1. Restore the complete source tree without deleting newer documentation or version history.
-2. Reconcile `src/__version__`, README, installer metadata, changelog, workflow names and release archive version.
-3. Run compilation and the full unit suite.
-4. Run Windows x64 PyInstaller and Inno Setup builds.
-5. Verify the generated EXE/installer, SHA-256 manifest and a fresh GitHub Actions run.
-6. Only then publish the next version as a complete release.
-
-Until that source archive is recovered, the repository must not claim that 0.47.0 or 0.48.0 is a published, buildable release.
+No older source snapshot was relabelled as 0.46.0. No Android device was modified and no firmware was flashed during this audit.

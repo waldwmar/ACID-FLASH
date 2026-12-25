@@ -1,30 +1,23 @@
 # ACID FLASH source archive inventory
 
-This file preserves the archive history recorded by the earlier ACID FLASH workspace. A filename in this historical inventory does not by itself prove that the archive is currently available or published.
+This inventory distinguishes the newest source archive recorded in project storage from archives whose bytes were actually extracted and tested.
 
-## Verified archive currently accessible
+## Newest available source archive
 
-| Archive | Size | SHA-256 | Verification |
+| Archive | Size | SHA-256 sidecar | Verification status |
 |---|---:|---|---|
-| `ACID-Flash-v0.26.0-source.zip` | 265,538 bytes | `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f` | ZIP integrity passed; 106 file entries; `compileall` passed; 332 unit tests passed. Available in project storage, not yet committed to this GitHub repository. |
+| `ACID-Flash-v0.46.0-source.zip` | 575,583 bytes | `6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68` | Present in project Library at `/ACID FLASH/`. Raw-byte materialization was denied by the file service during the 2026-12-25 pass, so ZIP integrity, actual SHA-256, source tree and tests remain unverified. **This is the required recovery target.** |
 
-## Historical archive names recorded by the workspace
+## Other version records
 
-The previous archive inventory listed the following versions:
+| Version | Evidence | Role |
+|---|---|---|
+| 0.47.0 | Previous workspace README reported 199 files and a SHA-256, but no matching ZIP was found in the accessible project inventory | Unverified claim; do not treat as current source |
+| 0.48.0 | GitHub delivery branch exists but has no Base64 source chunks and no published release | Incomplete upload |
+| 0.26.0 | 265,538-byte ZIP, SHA-256 `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f`; 106 entries, compile passed, 332 tests passed | Historical comparison only; never use as the new development base |
 
-- 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 and 0.8.0
-- 0.9.0, 0.9.1 and 0.9.2
-- 0.10.0, 0.11.0, 0.12.0, 0.15.0, 0.16.0, 0.17.0, 0.21.0 and 0.26.0
-- 0.27.0, 0.29.0, 0.31.0, 0.32.0, 0.33.0, 0.35.0 and 0.36.0
-
-Only the 0.26.0 source ZIP and its checksum are currently accessible in project storage among the complete ACID FLASH source archives. The later 0.27.0–0.36.0 archive files and the previously referenced `ACID-FLASH-COMPLETE-GITHUB-PACKAGE.zip` were not available in the current project file inventory or GitHub branch during the 2026-12-25 audit. They must be recovered before being used as source inputs.
-
-## 0.47.0 and 0.48.0
-
-The prior README records a 0.47.0 source archive with SHA-256 `08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397`, 199 files and 2,048,000 uncompressed bytes. The archive itself was not accessible for independent verification during this audit.
-
-The 0.48.0 delivery workflow expects Base64 parts in `upload/0.48.0/chunks/0.48.0/`. The branch currently contains no such directory or part files, and no GitHub Release has been published.
+Earlier Library records also include source ZIPs for 0.45.0, 0.43.0, 0.41.0, 0.40.0, 0.37.0, 0.36.0, 0.33.0 and 0.32.0. These are older than 0.46.0 and are not the target for recovery.
 
 ## Source-of-truth rule
 
-Do not overwrite the current application tree with an older archive while claiming it is 0.47.0 or 0.48.0. Preserve each recovered version under its own version identity, verify its SHA-256 and tests, then reconcile code with the newer roadmap before changing the advertised release version.
+Use the newest available archive, 0.46.0. First obtain its raw bytes, verify the SHA-256 against the sidecar, inspect the ZIP safely, then run its tests. Reconcile its contents with later GitHub documentation and project work without deleting newer modules or history. Do not label an older archive as a newer release.
