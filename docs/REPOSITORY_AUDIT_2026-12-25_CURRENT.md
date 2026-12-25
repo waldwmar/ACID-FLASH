@@ -4,8 +4,8 @@
 
 - Repository: `waldwmar/ACID-FLASH`
 - Default branch: `main`
-- Main HEAD at audit: `1a0bd40793d8a681c399e42523c560ef18926ac4`
-- GitHub repository tree: 312 file entries (blobs).
+- Main HEAD after reconciliation commits: `e13e26433149fadd0141a58d61917c6ab441c1d8`
+- GitHub repository tree: 319 file entries (blobs).
 - `ACID-Flash/` application tree: 290 tracked files.
 - Published GitHub Releases: 0.
 - Git tag refs: 0.
@@ -26,7 +26,7 @@ The 0.55.0 source archive in project storage is 788,454 bytes, has 295 ZIP entri
 
 `e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
 
-The original archive contains 277 non-cache files. The current GitHub application tree has 290 files. Thirteen additional tracked files were present on GitHub but absent from the original 0.55.0 source ZIP. A reconciled complete archive was then rebuilt from the 0.55.0 source plus those 13 exact GitHub files. The new archive contains all 290 application files, excludes transient caches, and passed clean-extraction validation (876 tests and 96 subtests). Its SHA-256 is `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`. They are the preserved service-core foundation and related recovery/reconciliation records:
+The original archive contains 277 non-cache files. The current GitHub application tree has 290 files. Thirteen additional tracked files were present on GitHub but absent from the original 0.55.0 source ZIP. A reconciled complete archive was then rebuilt from the 0.55.0 source plus those 13 exact GitHub files. The new archive contains all 290 application files, excludes transient caches, and passed clean-extraction validation (876 tests and 96 subtests). Its SHA-256 is `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`. The 13 files are the preserved service-core foundation and related recovery/reconciliation records:
 
 - `docs/REPOSITORY_RECONCILIATION_2026-12-25_CS.md`
 - `docs/SOURCE_RECOVERY_BASELINE_0.26.0.md`
