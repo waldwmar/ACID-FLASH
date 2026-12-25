@@ -1,0 +1,120 @@
+name: Publish ACID FLASH source v0.47.1
+
+on:
+  push:
+    branches: ["upload/0.47.1"]
+    paths:
+      - "chunks/0.47.1/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout delivery branch
+        uses: actions/checkout@v4
+        with:
+          ref: upload/0.47.1
+          path: delivery
+
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: target
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Reassemble, verify, and restore source
+        env:
+          EXPECTED_SHA256: 0760277eda87fc919e67dd5a48808ef784658188c835d78cf1430fc18d6bd47c
+          EXPECTED_FILE_COUNT: "204"
+        run: |
+          python - <<'PY'
+          import base64, hashlib, os, shutil, zipfile
+          from pathlib import Path, PurePosixPath
+
+          delivery = Path("delivery/chunks/0.47.1")
+          chunks = sorted(delivery.glob("part-*.b64"))
+          if not chunks:
+              raise SystemExit("No source archive chunks were found.")
+          expected_names = [f"part-{i:03d}.b64" for i in range(len(chunks))]
+          if [p.name for p in chunks] != expected_names:
+              raise SystemExit("Source archive chunk sequence is incomplete or invalid.")
+
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in chunks)
+          data = base64.b64decode(encoded, validate=True)
+          digest = hashlib.sha256(data).hexdigest()
+          expected = os.environ["EXPECTED_SHA256"]
+          if digest != expected:
+              raise SystemExit(f"SHA-256 mismatch: got {digest}, expected {expected}")
+
+          archive = Path("target/downloads/ACID-Flash-v0.47.1-reconstructed-source.zip")
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          archive.write_bytes(data)
+
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC error: {bad}")
+              names = z.namelist()
+              files = [n for n in names if not n.endswith("/")]
+              if len(files) != int(os.environ["EXPECTED_FILE_COUNT"]):
+                  raise SystemExit(f"Unexpected source file count: {len(files)}")
+              required = {"ACID-Flash/main.py", "ACID-Flash/src/ui/app.py"}
+              if not required.issubset(set(names)):
+                  raise SystemExit("Expected ACID-Flash source files are missing.")
+              if len(names) != len(set(names)):
+                  raise SystemExit("Duplicate ZIP paths are not allowed.")
+              for name in names:
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "ACID-Flash":
+                      raise SystemExit(f"Unsafe or unexpected ZIP path: {name}")
+              extracted = Path("assembled")
+              if extracted.exists():
+                  shutil.rmtree(extracted)
+              z.extractall(extracted)
+
+          source = Path("assembled/ACID-Flash")
+          if not (source / "main.py").is_file() or not (source / "src/ui/app.py").is_file():
+              raise SystemExit("Extracted application entry point or main UI module is missing.")
+
+          destination = Path("target/ACID-Flash")
+          if destination.exists():
+              shutil.rmtree(destination)
+          shutil.copytree(source, destination)
+
+          checksum = Path("target/downloads/ACID-Flash-v0.47.1-reconstructed-source.zip.sha256")
+          checksum.write_text(f"{digest}  {archive.name}\\n", encoding="ascii")
+          print(f"Verified and restored {len(files)} source files; {len(data)} bytes; SHA-256 {digest}")
+          PY
+
+      - name: Commit full source tree and archive to main
+        run: |
+          git -C target config user.name "github-actions[bot]"
+          git -C target config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C target add -A ACID-Flash downloads/ACID-Flash-v0.47.1-reconstructed-source.zip downloads/ACID-Flash-v0.47.1-reconstructed-source.zip.sha256
+          git -C target commit -m "Publish ACID FLASH v0.47.1 reconstructed source"
+          git -C target push origin main
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          archive="downloads/ACID-Flash-v0.47.1-reconstructed-source.zip"
+          checksum="downloads/ACID-Flash-v0.47.1-reconstructed-source.zip.sha256"
+          notes="Reconstructed ACID FLASH v0.47.1 source snapshot. It is based on the verified 0.46.0 source plus documented Root Platform Manager recovery (Magisk, KernelSU and APatch). The original 0.47.0 archive was unavailable, so this is not represented as a bit-for-bit restoration of that archive. Local validation: 683 tests passed and 76 subtests passed. Windows EXE build and physical-device validation remain separate CI/device checks."
+          if gh release view v0.47.1 --repo waldwmar/ACID-FLASH >/dev/null 2>&1; then
+            gh release upload v0.47.1 "$archive" "$checksum" --repo waldwmar/ACID-FLASH --clobber
+          else
+            gh release create v0.47.1 "$archive" "$checksum" --repo waldwmar/ACID-FLASH --title "ACID FLASH v0.47.1 (reconstructed source)" --notes "$notes"
+          fi
+
+      - name: Start Windows build workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run windows-build.yml --repo waldwmar/ACID-FLASH --ref main
