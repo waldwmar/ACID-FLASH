@@ -8,15 +8,19 @@ https://github.com/waldwmar/ACID-FLASH/releases
 
 The repository's `main` branch contains the current 0.55.0 application source tree. A main-branch ZIP is a repository snapshot, not a versioned Release asset or Windows installer.
 
-## Latest source candidate: 0.55.0
+## Latest complete source candidate: 0.55.0
 
-- Local archive: `ACID-Flash-v0.55.0-local-development-source.zip`
-- Size: 788,454 bytes
-- ZIP file entries: 295 total, 282 files
+- File: `ACID-Flash-v0.55.0-main-complete-source.zip`
+- Size: 767,242 bytes
+- Files: 290
 - ZIP CRC: passed
-- SHA-256: `e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
+- SHA-256: `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`
+- Complete bundle: `ACID-FLASH-v0.55.0-MAIN-COMPLETE-BUNDLE.zip`
+- Bundle SHA-256: `24099c5fc3a6f78e35cd4a12d954d13ab5c71e743a2e8dfdcc98676bada88706`
 
-The archive is not an exact complete copy of the current GitHub application tree: 13 service-core and recovery/reconciliation files are present on `main` but absent from the archive. Keep those files when regenerating a complete source snapshot. See [the current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md).
+This reconciled archive includes all 290 files in the current GitHub application tree, including 13 service-core/recovery files absent from the first local 0.55.0 ZIP. It excludes transient caches and compiled files. Clean extraction validation: 876 tests and 96 subtests passed; compileall passed.
+
+The complete ZIP and bundle are prepared locally and have not yet been attached to a GitHub Release.
 
 ## Historical versions
 
