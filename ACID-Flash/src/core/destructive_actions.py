@@ -25,8 +25,8 @@ class FastbootWipePlan:
 
 
 class DestructiveActionManager:
-    SERIAL_RE = re.compile(r"[A-Za-z0-9._:-]{1,128}\\Z")
-    PACKAGE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+\\Z")
+    SERIAL_RE = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
+    PACKAGE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+\Z")
     WIPE_CONFIRMATION = "SMAZAT VSECHNA DATA"
     APP_CLEAR_CONFIRMATION = "VYMAZAT DATA APLIKACE"
     ACCOUNT_CONFIRMATION = "OTEVRIT NASTAVENI UCTU"
@@ -42,7 +42,7 @@ class DestructiveActionManager:
 
     @staticmethod
     def _output(result) -> str:
-        return "\\n".join(part for part in (result.stdout or "", result.stderr or "") if part).strip()
+        return "\n".join(part for part in (result.stdout or "", result.stderr or "") if part).strip()
 
     def _run(self, executable: str | None, args: list[str], timeout: int) -> subprocess.CompletedProcess:
         resolved = str(Path(executable).resolve()) if executable and Path(executable).is_file() else (shutil.which(executable) if executable else None)
@@ -72,7 +72,7 @@ class DestructiveActionManager:
         if not any(line.split() and line.split()[0] == value for line in (devices.stdout or "").splitlines()):
             raise DestructiveActionError(f"Fastboot zařízení {value} není připojeno.")
         unlocked = self._output(self._run(self.fastboot_path, ["-s", value, "getvar", "unlocked"], 20))
-        match = re.search(r"(?:\\(bootloader\\)\\s*)?unlocked\\s*:\\s*(yes|no|true|false|1|0)\\b", unlocked, re.I)
+        match = re.search(r"(?:\(bootloader\)\s*)?unlocked\s*:\s*(yes|no|true|false|1|0)\b", unlocked, re.I)
         if not match or match.group(1).casefold() not in {"yes", "true", "1"}:
             raise DestructiveActionError("Bootloader nevrátil ověřený stav unlocked=yes. Mazání nebylo připraveno.")
         exe = str(Path(self.fastboot_path).resolve()) if Path(self.fastboot_path).is_file() else str(shutil.which(self.fastboot_path))
@@ -90,7 +90,7 @@ class DestructiveActionManager:
         if current.command_args != plan.command_args:
             raise DestructiveActionError("Stav zařízení se změnil; připrav nový plán mazání.")
         result = self._run(self.fastboot_path, ["-s", plan.serial, "-w"], 900)
-        return (self._output(result) or "Fastboot wipe byl dokončen.") + "\\n\\nReset neodstraňuje FRP, Google účet, Activation Lock ani MDM."
+        return (self._output(result) or "Fastboot wipe byl dokončen.") + "\n\nReset neodstraňuje FRP, Google účet, Activation Lock ani MDM."
 
     def clear_app_data(self, serial: str, package: str, *, confirmation_phrase: str) -> str:
         value, app = self._validate_serial(serial), (package or "").strip()
