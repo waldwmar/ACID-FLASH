@@ -31,11 +31,11 @@ jobs:
 
       - name: Reassemble, verify, and restore source
         env:
-          EXPECTED_SHA256: 0760277eda87fc919e67dd5a48808ef784658188c835d78cf1430fc18d6bd47c
+          EXPECTED_SHA256: 24789aa544e9be6b79d51e38f88fa27ae85c66d6ea86fd2519ef8f35ad7a3aa8
           EXPECTED_FILE_COUNT: "204"
         run: |
           python - <<'PY'
-          import base64, hashlib, os, shutil, zipfile
+          import base64, bz2, hashlib, io, os, shutil, tarfile, zipfile
           from pathlib import Path, PurePosixPath
 
           delivery = Path("delivery/chunks/0.47.1")
@@ -47,39 +47,44 @@ jobs:
               raise SystemExit("Source archive chunk sequence is incomplete or invalid.")
 
           encoded = "".join(p.read_text(encoding="ascii").strip() for p in chunks)
-          data = base64.b64decode(encoded, validate=True)
-          digest = hashlib.sha256(data).hexdigest()
+          compressed = base64.b64decode(encoded, validate=True)
+          digest = hashlib.sha256(compressed).hexdigest()
           expected = os.environ["EXPECTED_SHA256"]
           if digest != expected:
-              raise SystemExit(f"SHA-256 mismatch: got {digest}, expected {expected}")
+              raise SystemExit(f"Transport SHA-256 mismatch: got {digest}, expected {expected}")
 
-          archive = Path("target/downloads/ACID-Flash-v0.47.1-reconstructed-source.zip")
-          archive.parent.mkdir(parents=True, exist_ok=True)
-          archive.write_bytes(data)
+          extracted = Path("assembled")
+          if extracted.exists():
+              shutil.rmtree(extracted)
+          extracted.mkdir(parents=True)
 
-          with zipfile.ZipFile(archive) as z:
-              bad = z.testzip()
-              if bad:
-                  raise SystemExit(f"ZIP CRC error: {bad}")
-              names = z.namelist()
-              files = [n for n in names if not n.endswith("/")]
+          with tarfile.open(fileobj=io.BytesIO(bz2.decompress(compressed)), mode="r:") as tf:
+              members = tf.getmembers()
+              files = [m for m in members if m.isfile()]
               if len(files) != int(os.environ["EXPECTED_FILE_COUNT"]):
                   raise SystemExit(f"Unexpected source file count: {len(files)}")
-              required = {"ACID-Flash/main.py", "ACID-Flash/src/ui/app.py"}
-              if not required.issubset(set(names)):
-                  raise SystemExit("Expected ACID-Flash source files are missing.")
-              if len(names) != len(set(names)):
-                  raise SystemExit("Duplicate ZIP paths are not allowed.")
-              for name in names:
-                  path = PurePosixPath(name)
+              seen = set()
+              for member in members:
+                  path = PurePosixPath(member.name)
                   if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "ACID-Flash":
-                      raise SystemExit(f"Unsafe or unexpected ZIP path: {name}")
-              extracted = Path("assembled")
-              if extracted.exists():
-                  shutil.rmtree(extracted)
-              z.extractall(extracted)
+                      raise SystemExit(f"Unsafe or unexpected archive path: {member.name}")
+                  if member.name in seen:
+                      raise SystemExit(f"Duplicate archive path: {member.name}")
+                  seen.add(member.name)
+                  if not (member.isdir() or member.isfile()):
+                      raise SystemExit(f"Unsupported archive entry type: {member.name}")
+                  destination = extracted.joinpath(*path.parts)
+                  if member.isdir():
+                      destination.mkdir(parents=True, exist_ok=True)
+                  else:
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      source_file = tf.extractfile(member)
+                      if source_file is None:
+                          raise SystemExit(f"Cannot read archive member: {member.name}")
+                      with source_file, destination.open("wb") as output:
+                          shutil.copyfileobj(source_file, output)
 
-          source = Path("assembled/ACID-Flash")
+          source = extracted / "ACID-Flash"
           if not (source / "main.py").is_file() or not (source / "src/ui/app.py").is_file():
               raise SystemExit("Extracted application entry point or main UI module is missing.")
 
@@ -88,9 +93,24 @@ jobs:
               shutil.rmtree(destination)
           shutil.copytree(source, destination)
 
-          checksum = Path("target/downloads/ACID-Flash-v0.47.1-reconstructed-source.zip.sha256")
-          checksum.write_text(f"{digest}  {archive.name}\\n", encoding="ascii")
-          print(f"Verified and restored {len(files)} source files; {len(data)} bytes; SHA-256 {digest}")
+          downloads = Path("target/downloads")
+          downloads.mkdir(parents=True, exist_ok=True)
+          archive = downloads / "ACID-Flash-v0.47.1-reconstructed-source.zip"
+          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for path in sorted(destination.rglob("*")):
+                  if path.is_file():
+                      arcname = (PurePosixPath("ACID-Flash") / path.relative_to(destination).as_posix()).as_posix()
+                      z.write(path, arcname=arcname)
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              archive_files = [n for n in z.namelist() if not n.endswith("/")]
+              if bad or len(archive_files) != len(files):
+                  raise SystemExit(f"Rebuilt source ZIP validation failed: {bad}; files={len(archive_files)}")
+          archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+          checksum = downloads / "ACID-Flash-v0.47.1-reconstructed-source.zip.sha256"
+          checksum.write_text(f"{archive_sha}  {archive.name}\\n", encoding="ascii")
+          print(f"Verified transport {len(compressed)} bytes; restored {len(files)} files.")
+          print(f"Rebuilt source ZIP {archive.stat().st_size} bytes; SHA-256 {archive_sha}")
           PY
 
       - name: Commit full source tree and archive to main
