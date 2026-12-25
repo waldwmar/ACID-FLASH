@@ -27,7 +27,7 @@ version,artifact_type,filename,bytes,zip_entries,file_entries,sha256,zip_integri
 0.46.0,source,ACID-Flash-v0.46.0-source-1.zip,575583,196,196,6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68,OK,ACID-FLASH-LAST-VERIFIED-SOURCE-0.46.0.zip,not-published-as-github-release
 0.46.0,source,ACID-Flash-v0.46.0-source.zip,575583,196,196,6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68,OK,ACID-FLASH-LAST-VERIFIED-SOURCE-0.46.0.zip,not-published-as-github-release
 0.47.1,source,ACID-Flash-v0.47.1-reconstructed-source.zip,597814,204,204,7be13d1f0f59177b5408c8039aa08d814cc552dd06a585801e98d0f28141622b,OK,,not-published-as-github-release
-0.47.2,source,ACID-Flash-v0.47.2-reconstructed-source.zip,601251,205,205,3bc8c9aedcfd8d652986e6c579a22178e2e603c2e1cdd79b251800651cfcffb8,OK,,not-published-as-github-release
+0.47.2,source,ACID-Flash-v0.47.2-reconstructed-source.zip,601251,205,205,3bc8c9aedcfd8d652986e6c579a22178ce075af92be1fd5b919cb88f0d3760a1,OK,,not-published-as-github-release
 0.48.0,source,ACID-Flash-v0.48.0-local-development-source.zip,629841,216,216,9fc6cd92a763c45a5bd51731d5c6b9168828212910bed1d56e1ba0e7505b2026,OK,,not-published-as-github-release
 0.48.1,source,ACID-Flash-v0.48.1-local-development-source.zip,645449,221,221,1d6be3669b569c7bfeea3fb0a53aa8bcd1702c0575a02b1490c41d282d3018b3,OK,,not-published-as-github-release
 0.49.0,source,ACID-Flash-v0.49.0-local-development-source.zip,667907,229,229,5a245798d090521caa50fc1dd74df36bbff3789e8b17253478a7e983b4b458ca,OK,,not-published-as-github-release
