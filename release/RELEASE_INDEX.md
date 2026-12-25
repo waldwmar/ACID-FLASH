@@ -28,8 +28,11 @@ Publish the available versions in ascending order, skipping 0.47.0 because no ve
 
 ## Current status
 
+The complete reconciled 0.55.0 source archive (290 files) and complete development bundle have been prepared locally and passed clean-extraction validation: 876 tests and 96 subtests. Their hashes are listed in the archive catalog. They are not yet published as GitHub Release assets.
+
+
 - GitHub Releases: none published.
 - Git tags: none present.
 - Latest source tree on `main`: 0.55.0.
 - The full archive inventory, sizes, ZIP CRC results and SHA-256 values are in [RELEASE_ARCHIVE_CATALOG.csv](../RELEASE_ARCHIVE_CATALOG.csv).
-- The latest repository audit is [REPOSITORY_AUDIT_2026-12-25_CURRENT.md](../ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md).
+- The latest repository audit is [REPOSITORY_AUDIT_2026-12-25_CURRENT.md](../docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md).
