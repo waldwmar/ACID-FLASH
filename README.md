@@ -48,3 +48,14 @@ The restore kit verifies the source hash and exact file set, creates a remote ba
 ## Operational notes
 
 Use device-changing operations only on devices you own or are authorized to service. Root modules run with high privileges on Android and can make a device unbootable. Android account protection and enterprise management controls are not bypassed.
+
+
+## ACID FLASH 0.55.0 — local candidate and partial GitHub sync
+
+The latest locally validated development candidate is **0.55.0**. Its local source archive SHA-256 is:
+
+`e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
+
+The 0.55.0 service-operation documentation, source manifest, development report, checksum sidecar, `src/core/destructive_actions.py`, and `tests/test_destructive_actions.py` have been committed to this repository's `main` branch.
+
+**Important:** this is a partial synchronization, not a complete source-tree upload. The complete 0.55.0 ZIP archive, full set of inherited source files, and full UI integration file have not been uploaded in this commit sequence. Do not treat this repository snapshot as a complete 0.55.0 build until the entire source archive is synchronized and CI passes. No physical device operation or Windows installer build is claimed here.
