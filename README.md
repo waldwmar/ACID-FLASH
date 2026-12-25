@@ -2,60 +2,59 @@
 
 ACID FLASH is a Windows Android device-service toolkit for ADB/Fastboot, firmware workflows, diagnostics, driver management, backup, app deployment and Android root-platform administration.
 
-## Current development state — 2026-12-25
+## Current repository state — 2026-12-25
 
-The newest **locally validated development candidate is 0.47.2 reconstructed**. It contains 205 source files and is based on the verified 0.46.0 source plus the documented Root Platform Manager reconstruction in 0.47.1 and the USB diagnostics responsiveness fix in 0.47.2.
+The current development source is **0.55.0**.
 
-This is a reconstructed development candidate, **not** a byte-for-byte recovery of the unavailable original 0.47.0 archive and not yet a GitHub release.
+- Default branch: `main`
+- Audited HEAD: `1a0bd40793d8a681c399e42523c560ef18926ac4`
+- Repository tree: 312 tracked file entries
+- Application tree under `ACID-Flash/`: 290 tracked files
+- Current source includes `src/ui/app.py`, service-operation modules, service-core foundation, tests and documentation.
+- Existing branches and commit history are preserved.
 
-| Candidate | Evidence | Status |
-|---|---|---|
-| **0.47.2 reconstructed** | 205 files; SHA-256 `3bc8c9aedcfd8d652986e6c579a22178ce075af92be1fd5b919cb88f0d3760a1`; 689 tests and 76 subtests passed | Locally validated; awaiting restoration to this repository |
-| 0.47.1 reconstructed | Verified 0.46.0 base plus the documented Root Platform Manager implementation | Previous reconstruction stage |
-| 0.46.0 | Verified complete source archive | Source baseline |
-| 0.47.0 original | Historical metadata exists, but the original ZIP is unavailable | Not represented as recovered |
-| 0.48.0 | Incomplete upload branch; no verified complete source archive | Not a complete release |
+### Source archive reconciliation
 
-### 0.47.2 changes
+The available local source archive `ACID-Flash-v0.55.0-local-development-source.zip` is 788,454 bytes and has SHA-256:
 
-- Moves the Windows Plug-and-Play USB query off the Tkinter UI thread into the existing background worker.
-- Shows a loading state, renders results after completion and reports query errors without changing driver or device state.
-- Adds six GUI regression tests for asynchronous scheduling, busy-worker handling, successful result rendering and scan failure handling.
+`e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
 
-## GitHub synchronization status
+ZIP CRC testing passed. The archive has 282 file entries, including cache files. The GitHub `ACID-Flash/` tree has 290 files. Thirteen service-core and recovery/reconciliation files present on GitHub are not included in that local ZIP. They are documented in [the current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md) and must be retained when regenerating a complete archive from `main`.
 
-The current `main` branch is still an incomplete application snapshot. In particular, `ACID-Flash/src/ui/app.py` is missing, and some committed application metadata still reflects an older version. The complete 0.47.2 source tree has **not** yet been uploaded here.
+### GitHub Release status
 
-The Windows workflow validates the required source paths before building. No Windows EXE or Inno Setup installer is claimed until the full source is restored and the Windows Actions run succeeds.
+**No GitHub Releases and no version tags are currently published.** The branch `ACID-FLASH-v0.55.0` is a branch, not a release tag.
 
-## Verified local artifacts
+The v0.55.0 publication workflow is active, but the latest run failed before a runner started (no runner name and no job steps). No ZIP release assets or Windows installer are claimed as published.
 
-- Source archive: `ACID-Flash-v0.47.2-reconstructed-source.zip`
-- Source archive SHA-256: `3bc8c9aedcfd8d652986e6c579a22178ce075af92be1fd5b919cb88f0d3760a1`
-- Windows restore kit: `ACID-FLASH-WINDOWS-RESTORE-KIT-v0.47.2.zip`
-- Restore kit SHA-256: `14fe6c2d222f1494a44dccd6e7923f6ad042cceb9c62470dba0e2c05fe58b84a`
-- Validation: `compileall`, `unittest` (689 tests), `pytest` (689 passed, 76 subtests passed) and an Xvfb UI smoke test.
+## Historical source archive inventory
 
-The restore kit verifies the source hash and exact file set, creates a remote backup branch, runs tests in an isolated Python 3.12 environment, then pushes to `main` or opens a recovery pull request if direct push is blocked. It must be run on an authenticated Windows computer with Git, GitHub CLI and Python 3.12.
+The workspace contains source archives for these versions:
+
+`0.32.0, 0.40.0, 0.41.0, 0.45.0, 0.46.0, 0.47.1, 0.47.2, 0.48.0, 0.48.1, 0.49.0, 0.50.0, 0.51.0, 0.52.0, 0.53.0, 0.54.0, 0.55.0`
+
+No verified 0.47.0 source ZIP was found. Reconstructed versions 0.47.1 and 0.47.2 must be labelled as reconstructed, not as original releases.
+
+The [release index](release/RELEASE_INDEX.md) and [archive catalog](ACID-FLASH-RELEASE-ARCHIVE-CATALOG.csv) list available archives, sizes, ZIP integrity results and SHA-256 values. Duplicate copies are identified by matching hashes.
+
+## Validation and limitations
+
+The local 0.55.0 development report records 864 passing tests, 96 passing subtests, compileall and GUI smoke checks. These are historical local validation results, not a new test run on GitHub Actions.
+
+- No physical Android/iOS device was connected for the 0.55.0 development run.
+- No real-device flash, erase, wipe, reset, restore or account change was executed during that run.
+- No Windows EXE or Inno Setup installer was built.
+- Do not infer release publication from a committed workflow or release metadata file.
 
 ## Links
 
 - [GitHub Releases](https://github.com/waldwmar/ACID-FLASH/releases)
-- [Windows build workflow](https://github.com/waldwmar/ACID-FLASH/actions/workflows/windows-build.yml)
-- [Browse committed source](https://github.com/waldwmar/ACID-FLASH/tree/main/ACID-Flash)
-- [Repository reconciliation audit](ACID-Flash/docs/REPOSITORY_RECONCILIATION_2026-12-25_CS.md)
+- [GitHub Actions](https://github.com/waldwmar/ACID-FLASH/actions)
+- [Browse committed application source](https://github.com/waldwmar/ACID-FLASH/tree/main/ACID-Flash)
+- [Current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md)
+- [Chronological release index](release/RELEASE_INDEX.md)
+- [Sequential publication checklist](docs/RELEASE_PUBLICATION_PLAN.md)
 
 ## Operational notes
 
-Use device-changing operations only on devices you own or are authorized to service. Root modules run with high privileges on Android and can make a device unbootable. Android account protection and enterprise management controls are not bypassed.
-
-
-## ACID FLASH 0.55.0 — local candidate and partial GitHub sync
-
-The latest locally validated development candidate is **0.55.0**. Its local source archive SHA-256 is:
-
-`e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
-
-The 0.55.0 service-operation documentation, source manifest, development report, checksum sidecar, `src/core/destructive_actions.py`, and `tests/test_destructive_actions.py` have been committed to this repository's `main` branch.
-
-**Important:** this is a partial synchronization, not a complete source-tree upload. The complete 0.55.0 ZIP archive, full set of inherited source files, and full UI integration file have not been uploaded in this commit sequence. Do not treat this repository snapshot as a complete 0.55.0 build until the entire source archive is synchronized and CI passes. No physical device operation or Windows installer build is claimed here.
+Use device-changing operations only on devices you own or are authorized to service. Root modules run with high privileges on Android and can make a device unbootable. Account-protection and enterprise-management controls are not bypassed.
