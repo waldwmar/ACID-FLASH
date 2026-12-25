@@ -22,16 +22,18 @@ This inventory is based on the ZIP files present in project storage on 2026-12-2
 | 0.52.0 | Yes | Source ZIP and development bundle |
 | 0.53.0 | Yes | Source ZIP and development bundle |
 | 0.54.0 | Yes | Source ZIP and development bundle |
-| 0.55.0 | Yes | Latest source ZIP, development bundle and sync kit |
+| 0.55.0 | Yes | Original source plus reconciled complete main-tree archive and complete bundle |
 
-## Latest source: 0.55.0
+## Latest complete source: 0.55.0
 
-- Size: 788,454 bytes
+- File: `ACID-Flash-v0.55.0-main-complete-source.zip`
+- Size: 767,242 bytes
+- Files: 290
 - ZIP CRC: passed
-- ZIP entries: 295 (282 files)
-- SHA-256: `e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
+- SHA-256: `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`
+- Clean extraction: 876 tests and 96 subtests passed; compileall passed.
 
-The current GitHub `main` tree contains 290 application files. Thirteen files in the service-core foundation and recovery/reconciliation documentation are present in GitHub but not in this ZIP. See [the current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md). Any regenerated full-source archive must include those files and exclude transient cache files.
+The reconciled archive includes all files from the current GitHub `ACID-Flash/` tree and excludes transient cache and compiled files.
 
 ## Publication status
 
