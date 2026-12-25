@@ -10,6 +10,10 @@
 
 **Synchronization status:** The complete 0.47.0 source archive is validated locally (199 files, 2,048,000 uncompressed bytes; SHA-256 `08e13d0f7879a57f9117678dd3ebb7e2b015b80324df0b566ad0aeb1af8fd397`). The full archive and complete source tree have not yet been uploaded to this repository. The files currently on `main` are not the complete 0.47.0 application.
 
+## Android platform research (Czech)
+
+- [Magisk, KernelSU, APatch, TWRP, Termux, Fastbootd and dynamic partitions – research and implementation roadmap](ACID-Flash/docs/ANDROID_ROOT_RECOVERY_TERMUX_RESEARCH_CS.md)
+
 ## Version 0.47.0 – Root Platform Manager
 
 Adds a unified module workspace for Magisk, KernelSU and APatch. It detects root provider CLIs, reads module metadata from `/data/adb/modules`, and offers provider-specific module installation, enable/disable, uninstall and undo operations. ZIP installs require explicit confirmation and a static module archive inspection. No reboot is triggered automatically.
