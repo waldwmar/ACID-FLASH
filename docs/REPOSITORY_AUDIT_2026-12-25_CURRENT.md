@@ -26,7 +26,7 @@ The 0.55.0 source archive in project storage is 788,454 bytes, has 295 ZIP entri
 
 `e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
 
-The archive contains 277 non-cache files. The current GitHub application tree has 290 files. Thirteen additional tracked files are present on GitHub but absent from the 0.55.0 source ZIP. They are the preserved service-core foundation and related recovery/reconciliation records:
+The original archive contains 277 non-cache files. The current GitHub application tree has 290 files. Thirteen additional tracked files were present on GitHub but absent from the original 0.55.0 source ZIP. A reconciled complete archive was then rebuilt from the 0.55.0 source plus those 13 exact GitHub files. The new archive contains all 290 application files, excludes transient caches, and passed clean-extraction validation (876 tests and 96 subtests). Its SHA-256 is `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`. They are the preserved service-core foundation and related recovery/reconciliation records:
 
 - `docs/REPOSITORY_RECONCILIATION_2026-12-25_CS.md`
 - `docs/SOURCE_RECOVERY_BASELINE_0.26.0.md`
@@ -56,7 +56,7 @@ No 0.47.0 source ZIP was found. Do not invent a 0.47.0 release from a 0.47.1 rec
 
 ## Release publication status
 
-No GitHub Releases or tags currently exist. The 0.55.0 publication workflow is committed and active, but its latest run failed before a runner started (job had no runner name and no steps). Therefore no release assets have been published.
+No GitHub Releases or tags currently exist. The 0.55.0 publication workflow is committed and active, but its latest run failed before a runner started (job had no runner name and no steps). Therefore no release assets have been published. The reconciled complete source ZIP and complete development bundle are prepared locally, with verified SHA-256 sidecars; they still need to be attached to a GitHub Release.
 
 The GitHub connector can write repository text files and Git objects, but does not expose a binary Release asset upload or Release creation operation. GitHub Actions runner allocation is currently failing. Do not describe a release as published until the release page lists its tag and assets.
 
