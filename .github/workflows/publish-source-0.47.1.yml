@@ -31,7 +31,7 @@ jobs:
 
       - name: Reassemble, verify, and restore source
         env:
-          EXPECTED_SHA256: 24789aa544e9be6b79d51e38f88fa27ae85c66d6ea86fd2519ef8f35ad7a3aa8
+          EXPECTED_SHA256: d2dc3d84d019834e39b6cb4bbd1c4b6238b6db70298833aa60d0f826d60da60c
           EXPECTED_FILE_COUNT: "204"
         run: |
           python - <<'PY'
