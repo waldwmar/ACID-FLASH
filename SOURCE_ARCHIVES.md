@@ -1,23 +1,46 @@
 # ACID FLASH source archive inventory
 
-This inventory distinguishes the newest source archive recorded in project storage from archives whose bytes were actually extracted and tested.
+This inventory is based on the ZIP files present in project storage on 2026-12-25. It distinguishes available local artifacts from published GitHub Releases.
 
-## Newest available source archive
+## Available source versions
 
-| Archive | Size | SHA-256 sidecar | Verification status |
-|---|---:|---|---|
-| `ACID-Flash-v0.46.0-source.zip` | 575,583 bytes | `6eb51eb43daa27c7e0be3ed6a8989ab95e15353c1ed3b1e53ef1889b0b42ea68` | Present in project Library at `/ACID FLASH/`. Raw-byte materialization was denied by the file service during the 2026-12-25 pass, so ZIP integrity, actual SHA-256, source tree and tests remain unverified. **This is the required recovery target.** |
-
-## Other version records
-
-| Version | Evidence | Role |
+| Version | Source ZIP | Notes |
 |---|---|---|
-| 0.47.0 | Previous workspace README reported 199 files and a SHA-256, but no matching ZIP was found in the accessible project inventory | Unverified claim; do not treat as current source |
-| 0.48.0 | GitHub delivery branch exists but has no Base64 source chunks and no published release | Incomplete upload |
-| 0.26.0 | 265,538-byte ZIP, SHA-256 `76c04fe618228e547749f138630efeb4337387bbce84a59f8d3b4f5eafa4225f`; 106 entries, compile passed, 332 tests passed | Historical comparison only; never use as the new development base |
+| 0.32.0 | Yes | Historical source |
+| 0.40.0 | Yes | Historical source |
+| 0.41.0 | Yes | Historical source |
+| 0.45.0 | Yes | Two byte-identical copies |
+| 0.46.0 | Yes | Multiple byte-identical copies; recovery bundle also available |
+| 0.47.0 | **No** | No matching verified ZIP found |
+| 0.47.1 | Yes | Reconstructed source; label as reconstructed |
+| 0.47.2 | Yes | Reconstructed source; label as reconstructed |
+| 0.48.0 | Yes | Source ZIP and development bundle |
+| 0.48.1 | Yes | Source ZIP and development bundle |
+| 0.49.0 | Yes | Source ZIP and development bundle |
+| 0.50.0 | Yes | Source ZIP and development bundle |
+| 0.51.0 | Yes | Source ZIP and development bundle |
+| 0.52.0 | Yes | Source ZIP and development bundle |
+| 0.53.0 | Yes | Source ZIP and development bundle |
+| 0.54.0 | Yes | Source ZIP and development bundle |
+| 0.55.0 | Yes | Latest source ZIP, development bundle and sync kit |
 
-Earlier Library records also include source ZIPs for 0.45.0, 0.43.0, 0.41.0, 0.40.0, 0.37.0, 0.36.0, 0.33.0 and 0.32.0. These are older than 0.46.0 and are not the target for recovery.
+## Latest source: 0.55.0
 
-## Source-of-truth rule
+- Size: 788,454 bytes
+- ZIP CRC: passed
+- ZIP entries: 295 (282 files)
+- SHA-256: `e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
 
-Use the newest available archive, 0.46.0. First obtain its raw bytes, verify the SHA-256 against the sidecar, inspect the ZIP safely, then run its tests. Reconcile its contents with later GitHub documentation and project work without deleting newer modules or history. Do not label an older archive as a newer release.
+The current GitHub `main` tree contains 290 application files. Thirteen files in the service-core foundation and recovery/reconciliation documentation are present in GitHub but not in this ZIP. See [the current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md). Any regenerated full-source archive must include those files and exclude transient cache files.
+
+## Publication status
+
+GitHub currently has no published Releases and no version tags. The source archives and bundles remain local artifacts until uploaded and verified on the GitHub Releases page.
+
+All 38 ACID FLASH ZIP artifacts found in the workspace passed ZIP CRC testing. The full catalog includes exact sizes, entry counts, SHA-256 values and duplicate relationships:
+
+[ACID-FLASH-RELEASE-ARCHIVE-CATALOG.csv](ACID-FLASH-RELEASE-ARCHIVE-CATALOG.csv)
+
+## Publication order
+
+Publish available versions in ascending order, skipping 0.47.0. See [release/RELEASE_INDEX.md](release/RELEASE_INDEX.md) and [docs/RELEASE_PUBLICATION_PLAN.md](docs/RELEASE_PUBLICATION_PLAN.md).
