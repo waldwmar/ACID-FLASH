@@ -7,19 +7,24 @@ ACID FLASH is a Windows Android device-service toolkit for ADB/Fastboot, firmwar
 The current development source is **0.55.0**.
 
 - Default branch: `main`
-- Audited HEAD: `1a0bd40793d8a681c399e42523c560ef18926ac4`
-- Repository tree: 312 tracked file entries
-- Application tree under `ACID-Flash/`: 290 tracked files
-- Current source includes `src/ui/app.py`, service-operation modules, service-core foundation, tests and documentation.
+- Audited HEAD before this documentation reconciliation: `1a0bd40793d8a681c399e42523c560ef18926ac4`
+- Current application tree: 290 tracked files under `ACID-Flash/`
+- The source includes `src/ui/app.py`, service-operation modules, service-core foundation, tests and documentation.
 - Existing branches and commit history are preserved.
 
-### Source archive reconciliation
+### Complete source package
 
-The available local source archive `ACID-Flash-v0.55.0-local-development-source.zip` is 788,454 bytes and has SHA-256:
+A reconciled complete source archive was rebuilt from the 0.55.0 source plus the 13 additional files already present in GitHub `main` but missing from the first local 0.55.0 ZIP.
 
-`e4f81acfe90041495ecbcefb4fc4ebd1028163b490c59bc0722021e18e029066`
+- File: `ACID-Flash-v0.55.0-main-complete-source.zip`
+- Size: 767,242 bytes
+- Files: 290
+- SHA-256: `69501e3bcd0c63e249df8d55011ee1148e06c5a4a637723f919accc9503f9841`
+- ZIP CRC: passed
+- Clean extraction: 876 tests passed, 96 subtests passed; compileall passed.
+- Complete development bundle SHA-256: `24099c5fc3a6f78e35cd4a12d954d13ab5c71e743a2e8dfdcc98676bada88706`
 
-ZIP CRC testing passed. The archive has 282 file entries, including cache files. The GitHub `ACID-Flash/` tree has 290 files. Thirteen service-core and recovery/reconciliation files present on GitHub are not included in that local ZIP. They are documented in [the current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md) and must be retained when regenerating a complete archive from `main`.
+The 13 restored files were verified against their GitHub blob SHA-1 values. Transient cache and compiled files are excluded. The complete ZIP and bundle are prepared locally, but are not yet published as GitHub Release assets.
 
 ### GitHub Release status
 
@@ -39,10 +44,10 @@ The [release index](release/RELEASE_INDEX.md) and [archive catalog](ACID-FLASH-R
 
 ## Validation and limitations
 
-The local 0.55.0 development report records 864 passing tests, 96 passing subtests, compileall and GUI smoke checks. These are historical local validation results, not a new test run on GitHub Actions.
+The complete reconciled 0.55.0 source package passed 876 tests and 96 subtests on clean extraction, plus compileall. These are local validation results, not a new successful GitHub Actions run.
 
-- No physical Android/iOS device was connected for the 0.55.0 development run.
-- No real-device flash, erase, wipe, reset, restore or account change was executed during that run.
+- No physical Android/iOS device was connected.
+- No real-device flash, erase, wipe, reset, restore or account change was executed.
 - No Windows EXE or Inno Setup installer was built.
 - Do not infer release publication from a committed workflow or release metadata file.
 
@@ -51,7 +56,7 @@ The local 0.55.0 development report records 864 passing tests, 96 passing subtes
 - [GitHub Releases](https://github.com/waldwmar/ACID-FLASH/releases)
 - [GitHub Actions](https://github.com/waldwmar/ACID-FLASH/actions)
 - [Browse committed application source](https://github.com/waldwmar/ACID-FLASH/tree/main/ACID-Flash)
-- [Current repository audit](ACID-Flash/docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md)
+- [Current repository audit](docs/REPOSITORY_AUDIT_2026-12-25_CURRENT.md)
 - [Chronological release index](release/RELEASE_INDEX.md)
 - [Sequential publication checklist](docs/RELEASE_PUBLICATION_PLAN.md)
 
