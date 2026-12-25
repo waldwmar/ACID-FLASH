@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
-from .detector import classify_usb
+from .detector import DeviceDetector
 
 
 @dataclass(frozen=True)
@@ -28,14 +28,14 @@ _USB_ID = re.compile(r"VID_([0-9A-Fa-f]{4}).*?PID_([0-9A-Fa-f]{4})")
 
 def parse_pnp_instance(instance_id: str, friendly_name: str = "",
                        status: str = "Unknown") -> UsbPnpDevice:
-    """Parse a Windows PnP instance ID without making assumptions on unknown IDs."""
+    """Parse a Windows PnP instance ID without assumptions on unknown IDs."""
     match = _USB_ID.search(instance_id or "")
     if not match:
         return UsbPnpDevice(instance_id, friendly_name, status)
     vid, pid = (part.upper() for part in match.groups())
-    mode = classify_usb(vid, pid)
-    return UsbPnpDevice(instance_id, friendly_name, status, vid, pid,
-                        getattr(mode, "value", str(mode)))
+    identity = DeviceDetector.classify_usb(vid, pid)
+    mode = getattr(identity.mode, "value", str(identity.mode))
+    return UsbPnpDevice(instance_id, friendly_name, status, vid, pid, mode)
 
 
 def parse_pnp_rows(rows: Iterable[dict]) -> list[UsbPnpDevice]:
